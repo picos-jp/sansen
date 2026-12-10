@@ -1,0 +1,17 @@
+{
+  "name": "uranai-machine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "astronomy-engine": "^2.1.19"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "lunar-javascript": "^1.7.9"
+  }
+}

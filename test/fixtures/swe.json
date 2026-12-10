@@ -1,0 +1,212 @@
+[
+ {
+  "name": "アインシュタイン 1879-03-14 11:30 LMT ウルム",
+  "utcMs": -2865417000000,
+  "lat": 48.4,
+  "lon": 10.0,
+  "sun": 331.3334994054183,
+  "moon": 232.35167511363068,
+  "mars": 274.739975305766,
+  "mercury": 340.96964363274293,
+  "jupiter": 305.30977931457363,
+  "venus": 354.8107752862356,
+  "saturn": 342.0155750119827,
+  "rahu": 279.30612328114563,
+  "asc": 79.47216421725264,
+  "nakshatra": 17,
+  "pada": 2,
+  "lagnaSign": 2,
+  "moonSign": 7,
+  "firstDasha": "mercury",
+  "dasha": [
+   {
+    "lord": "mercury",
+    "startYear": 1871,
+    "startMonth": 12
+   },
+   {
+    "lord": "ketu",
+    "startYear": 1888,
+    "startMonth": 12
+   },
+   {
+    "lord": "venus",
+    "startYear": 1895,
+    "startMonth": 12
+   },
+   {
+    "lord": "sun",
+    "startYear": 1915,
+    "startMonth": 12
+   }
+  ]
+ },
+ {
+  "name": "テストA 1985-07-15 12:30 東京",
+  "utcMs": 490246200000,
+  "lat": 35.6895,
+  "lon": 139.6917,
+  "sun": 88.94514949542378,
+  "moon": 55.19893682705394,
+  "mars": 89.84862954466777,
+  "mercury": 115.4525574487824,
+  "jupiter": 290.89404694125056,
+  "venus": 45.910855748755296,
+  "saturn": 207.90786313585454,
+  "rahu": 21.163028497058534,
+  "asc": 185.39129647883686,
+  "nakshatra": 4,
+  "pada": 1,
+  "lagnaSign": 6,
+  "moonSign": 1,
+  "firstDasha": "mars",
+  "dasha": [
+   {
+    "lord": "mars",
+    "startYear": 1984,
+    "startMonth": 7
+   },
+   {
+    "lord": "rahu",
+    "startYear": 1991,
+    "startMonth": 7
+   },
+   {
+    "lord": "jupiter",
+    "startYear": 2009,
+    "startMonth": 7
+   },
+   {
+    "lord": "saturn",
+    "startYear": 2025,
+    "startMonth": 7
+   }
+  ]
+ },
+ {
+  "name": "テストB 2000-01-01 21:00 札幌",
+  "utcMs": 946728000000,
+  "lat": 43.0621,
+  "lon": 141.3544,
+  "sun": 256.51569718931427,
+  "moon": 199.47055295238047,
+  "mars": 304.11009083249115,
+  "mercury": 248.0360525214584,
+  "jupiter": 1.3998078233926976,
+  "venus": 217.7125758401396,
+  "saturn": 16.542416469972864,
+  "rahu": 101.18742357058703,
+  "asc": 134.3362790915658,
+  "nakshatra": 14,
+  "pada": 4,
+  "lagnaSign": 4,
+  "moonSign": 6,
+  "firstDasha": "rahu",
+  "dasha": [
+   {
+    "lord": "rahu",
+    "startYear": 1982,
+    "startMonth": 9
+   },
+   {
+    "lord": "jupiter",
+    "startYear": 2000,
+    "startMonth": 9
+   },
+   {
+    "lord": "saturn",
+    "startYear": 2016,
+    "startMonth": 9
+   },
+   {
+    "lord": "mercury",
+    "startYear": 2035,
+    "startMonth": 9
+   }
+  ]
+ },
+ {
+  "name": "テストC 1970-11-25 04:10 ニューヨーク",
+  "utcMs": 28372200000,
+  "lat": 40.7128,
+  "lon": -74.006,
+  "sun": 219.2338672415794,
+  "moon": 177.58100689483808,
+  "mars": 179.36326449176036,
+  "mercury": 235.10804544957273,
+  "jupiter": 206.55909816462133,
+  "venus": 196.97596415006643,
+  "saturn": 24.59962770552319,
+  "rahu": 304.4459283380596,
+  "asc": 186.0961929682266,
+  "nakshatra": 13,
+  "pada": 2,
+  "lagnaSign": 6,
+  "moonSign": 5,
+  "firstDasha": "mars",
+  "dasha": [
+   {
+    "lord": "mars",
+    "startYear": 1968,
+    "startMonth": 9
+   },
+   {
+    "lord": "rahu",
+    "startYear": 1975,
+    "startMonth": 9
+   },
+   {
+    "lord": "jupiter",
+    "startYear": 1993,
+    "startMonth": 9
+   },
+   {
+    "lord": "saturn",
+    "startYear": 2009,
+    "startMonth": 9
+   }
+  ]
+ },
+ {
+  "name": "テストD 2012-02-29 23:45 シドニー",
+  "utcMs": 1330519500000,
+  "lat": -33.8688,
+  "lon": 151.2093,
+  "sun": 316.30569992791027,
+  "moon": 40.56681217191085,
+  "mars": 140.92789370113874,
+  "mercury": 333.24374995019764,
+  "jupiter": 12.914242371182745,
+  "venus": 0.5085976311862476,
+  "saturn": 185.06078101440903,
+  "rahu": 225.79527886176794,
+  "asc": 224.4077322720973,
+  "nakshatra": 3,
+  "pada": 1,
+  "lagnaSign": 7,
+  "moonSign": 1,
+  "firstDasha": "moon",
+  "dasha": [
+   {
+    "lord": "moon",
+    "startYear": 2011,
+    "startMonth": 9
+   },
+   {
+    "lord": "mars",
+    "startYear": 2021,
+    "startMonth": 9
+   },
+   {
+    "lord": "rahu",
+    "startYear": 2028,
+    "startMonth": 9
+   },
+   {
+    "lord": "jupiter",
+    "startYear": 2046,
+    "startMonth": 9
+   }
+  ]
+ }
+]
