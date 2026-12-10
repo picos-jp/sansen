@@ -30,6 +30,7 @@ npm install
 npm test        # 計算エンジンの照合・境界・決定性テスト（15件）
 npm run build   # dist/index.html を作る
 npm run e2e     # ヘッドレス Chrome で file:// の動作・通信ゼロ・幅375px を確認
+npm run publish # dist/index.html を GitHub Pages（gh-pages ブランチ）に公開
 ```
 
 ```
