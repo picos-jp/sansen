@@ -172,3 +172,38 @@ export function computeKyusei({ solarYear, monthIdx, gender }) {
   const getsumei = monthStar(honmei, monthIdx);
   return { honmei, getsumei, keisha: keisha(honmei, getsumei, gender), lucky: luckyStars(honmei) };
 }
+
+/**
+ * 盤を重ねて方位を判定する。layers は上位から順（例：年盤→月盤→日盤）で、最後が主の盤。
+ *  - どれか1つの盤でも凶殺がかかる方位は凶（どの盤の凶殺かを持つ）
+ *  - 吉は主の盤で吉、かつ他の盤に凶殺がない方位。tier は主の盤から上位へ連続して吉の盤の数
+ *    （tier が盤の数と同じなら、すべての盤で吉）
+ * layers: [{ name: '年' | '月' | '日', rb: readBoard の結果 }]
+ */
+export function combineBoards(layers) {
+  const main = layers[layers.length - 1];
+  const dirs = {};
+  const good = [];
+  const bad = [];
+  for (const d of DIRS) {
+    const marks = [];
+    for (const l of layers) for (const m of l.rb.marks[d]) marks.push({ layer: l.name, mark: m, own: l === main });
+    const goodIn = layers.map((l) => l.rb.good.find((g) => g.dir === d) || null);
+    const info = { marks, tier: 0, level: null, label: null };
+    if (marks.length) {
+      bad.push({ dir: d, star: main.rb.cells[d], marks });
+    } else if (goodIn[goodIn.length - 1]) {
+      let n = 0;
+      for (let i = layers.length - 1; i >= 0 && goodIn[i]; i--) n++;
+      const names = layers.slice(layers.length - n).map((l) => l.name).join('');
+      info.tier = n;
+      info.full = n === layers.length;
+      info.level = goodIn[goodIn.length - 1].level;
+      info.label = n === 1 ? `${names}のみ吉` : `${names}とも吉`;
+      good.push({ dir: d, star: main.rb.cells[d], level: info.level, tier: n, full: info.full, label: info.label });
+    }
+    dirs[d] = info;
+  }
+  good.sort((a, b) => b.tier - a.tier || (a.level === '最大吉方' ? -1 : 1) - (b.level === '最大吉方' ? -1 : 1));
+  return { layers: layers.map((l) => l.name), dirs, good, bad };
+}

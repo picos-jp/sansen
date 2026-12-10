@@ -53,6 +53,25 @@ function directions(rb) {
   return `<div class="two"><div><h3>${term('吉方', '吉方')}位</h3><ul class="plain">${good}</ul></div><div><h3>凶方位</h3><ul class="plain">${bad}</ul></div></div>`;
 }
 
+const LAYER_BOARD = { 年: '年盤', 月: '月盤', 日: '日盤' };
+
+/** 年盤・月盤・日盤を重ねた吉凶方位 */
+function layeredDirections(c) {
+  const main = c.layers[c.layers.length - 1];
+  const use = (g) => {
+    if (c.layers.length === 2) return g.full ? '引っ越しなど長く影響する移動にも向く' : '旅行や短期の用事向き';
+    if (g.full) return '年・月・日すべて吉。いちばん良い';
+    return g.tier === 2 ? '旅行や外出向き' : '日帰りのお出かけ・その日の用事向き';
+  };
+  const good = c.good.length
+    ? c.good.map((g) => `<li><span class="badge ok">${DIR_JA[g.dir]}</span><b>${g.label}</b>${g.level === '最大吉方' ? `・${term('最大吉方')}` : ''}（${STAR_SHORT[g.star]}）<small class="blk">${use(g)}</small></li>`).join('')
+    : `<li class="muted">${c.layers.map((l) => LAYER_BOARD[l]).join('・')}を重ねると、吉方位はありません。</li>`;
+  const bad = c.bad.map((b) => `<li><span class="badge ng">${DIR_JA[b.dir]}</span>${b.marks.map((m) => `${m.own ? '' : `<span class="lay">${LAYER_BOARD[m.layer]}</span>`}${term(m.mark)}`).join('・')}</li>`).join('');
+  const others = c.layers.slice(0, -1).map((l) => LAYER_BOARD[l]).join('と');
+  return `<div class="two"><div><h3>${term('吉方', '吉方')}位</h3><ul class="plain">${good}</ul></div><div><h3>凶方位</h3><ul class="plain">${bad}</ul></div></div>
+    <p class="note">方位は${others}も重ねて判定しています。${LAYER_BOARD[main]}で吉でも、${others}${c.layers.length > 2 ? 'のどちらか' : ''}に凶殺がかかる方位は凶方位に入れています。「${main}のみ吉」は${others}では吉でも凶でもない方位です。</p>`;
+}
+
 function kyuseiBlock(k, natal, boardName, centerLabel) {
   const rb = k.board;
   const p = PALACE_TEXT[rb.honmeiPos];
@@ -61,9 +80,9 @@ function kyuseiBlock(k, natal, boardName, centerLabel) {
   if (rb.honmeiHa) warn += '<p class="note ng">本命星に破がかかっています。まとまりかけた話が崩れやすいので、念押しの確認を。</p>';
   return `<p class="chips"><span class="chip">${term(boardName)}の中宮 ${term(STARS[k.star])}</span>${centerLabel || ''}
     <span class="chip">本命星 ${STAR_SHORT[natal.kyusei.honmei]} は ${PALACE[rb.honmeiPos]}（${DIR_JA[rb.honmeiPos]}）に${term('回座')}</span></p>
-    ${kyuseiBoard(rb, natal.kyusei.honmei)}
-    <p class="cap">盤は気学の慣例どおり南が上です。金色の枠が吉方位、赤い枠が凶方位。</p>
-    <p><b>${p.key}</b>：${p.text}。</p>${warn}${directions(rb)}`;
+    ${kyuseiBoard(rb, natal.kyusei.honmei, k.combined)}
+    <p class="cap">盤は気学の慣例どおり南が上です。金色の枠が吉方位、赤い枠が凶方位。${k.combined ? `星の並びは${boardName}。「年」「月」の印は、その盤でかかる凶殺です。` : ''}</p>
+    <p><b>${p.key}</b>：${p.text}。</p>${warn}${k.combined ? layeredDirections(k.combined) : directions(rb)}`;
 }
 
 // ---------- 日 ----------

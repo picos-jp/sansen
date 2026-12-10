@@ -121,7 +121,8 @@ export function northChart(j) {
 }
 
 /** 九星盤（気学の慣例で南が上） */
-export function kyuseiBoard(rb, honmei) {
+export function kyuseiBoard(rb, honmei, combined) {
+  if (combined) return layeredBoard(rb, honmei, combined);
   const layout = [['SE', 'S', 'SW'], ['E', 'C', 'W'], ['NE', 'N', 'NW']];
   const goodBy = {};
   for (const g of rb.good) goodBy[g.dir] = g.level;
@@ -138,6 +139,28 @@ export function kyuseiBoard(rb, honmei) {
       if (star === honmei) s += '<span class="tag me-tag">本命星</span>';
       if (goodBy[d]) s += `<span class="tag ok">${goodBy[d]}</span>`;
       for (const m of marks) s += `<span class="tag ng">${m}</span>`;
+      s += '</div>';
+    }
+  }
+  return `${s}</div>`;
+}
+
+/** 上位の盤（年盤・月盤）の凶殺を重ねた九星盤。星の並びは主の盤のもの */
+function layeredBoard(rb, honmei, combined) {
+  const layout = [['SE', 'S', 'SW'], ['E', 'C', 'W'], ['NE', 'N', 'NW']];
+  let s = `<div class="board layered" role="img" aria-label="九星盤（南が上。${combined.layers.join('・')}の盤を重ねて判定）">`;
+  for (const row of layout) {
+    for (const d of row) {
+      const star = rb.cells[d];
+      const info = d === 'C' ? { marks: [], tier: 0 } : combined.dirs[d];
+      const cls = ['cell'];
+      if (info.marks.length) cls.push('bad');
+      if (info.tier) cls.push(info.full ? 'best' : 'good');
+      if (star === honmei) cls.push('me');
+      s += `<div class="${cls.join(' ')}"><span class="dir">${DIR_JA[d]}</span><span class="star">${STAR_SHORT[star]}</span>`;
+      if (star === honmei) s += '<span class="tag me-tag">本命星</span>';
+      if (info.tier) s += `<span class="tag ok">${info.label}</span>${info.level === '最大吉方' ? '<span class="tag ok2">最大吉方</span>' : ''}`;
+      for (const m of info.marks) s += `<span class="tag ng ${m.own ? '' : 'upper'}">${m.own ? '' : `<i>${m.layer}</i>`}${m.mark}</span>`;
       s += '</div>';
     }
   }

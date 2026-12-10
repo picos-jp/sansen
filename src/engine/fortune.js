@@ -9,7 +9,7 @@ import {
   computeJyotish, signOf, nakshatraOf, padaOf, houseFrom, taraBala, findChange, ingresses,
   dashaAt, sadeSati,
 } from './jyotish.js';
-import { computeKyusei, dayStar, yearStar, monthStar, readBoard, starRelation } from './kyusei.js';
+import { computeKyusei, dayStar, yearStar, monthStar, readBoard, starRelation, combineBoards } from './kyusei.js';
 
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
@@ -84,6 +84,16 @@ export function levelOf(score) {
 }
 export const LEVEL_NAMES = ['要注意', '慎重に', 'ふつう', '好調', '絶好調'];
 
+/** その時点の年盤と月盤 */
+function upperBoards(natal, ym) {
+  const ys = yearStar(ym.solarYear);
+  const { honmei, getsumei } = natal.kyusei;
+  return {
+    yearBoard: readBoard(ys, honmei, getsumei, ym.year.branch, '歳破'),
+    monthBoard: readBoard(monthStar(ys, ym.monthIdx), honmei, getsumei, ym.month.branch, '月破'),
+  };
+}
+
 // ---------- 日運 ----------
 /**
  * natal: computeNatal の結果, ymd: {y,m,d}, opt: { tz（今いる場所のタイムゾーン）, weights, detail }
@@ -115,6 +125,13 @@ export function dayFortune(natal, ymd, opt) {
   const ds = dayStar(ymd.y, ymd.m, ymd.d);
   const rb = readBoard(ds.star, natal.kyusei.honmei, natal.kyusei.getsumei, pillar.branch, '日破');
   const ksScore = kyuseiScore(rb, natal.kyusei.honmei);
+  // 方位は年盤・月盤・日盤を重ねて判定する（詳細表示のときだけ）
+  let combined = null;
+  if (opt.detail) {
+    const ym = yearMonthPillars(noon, tz);
+    const { yearBoard, monthBoard } = upperBoards(natal, ym);
+    combined = combineBoards([{ name: '年', rb: yearBoard }, { name: '月', rb: monthBoard }, { name: '日', rb }]);
+  }
 
   const scores = { bazi: bz.score, jyotish: jyScore, kyusei: ksScore };
   const total = totalScore(scores, opt.weights);
@@ -122,7 +139,7 @@ export function dayFortune(natal, ymd, opt) {
     ymd, key: ymdKey(ymd), noonMs: noon, scores, total, level: levelOf(total),
     bazi: { pillar, name: pillarName(pillar), ...bz },
     jyotish: { moonLon, nak, pada: padaOf(moonLon), tara, moonSign, moonHouse, nakChange, score: jyScore },
-    kyusei: { star: ds.star, yang: ds.yang, board: rb, score: ksScore },
+    kyusei: { star: ds.star, yang: ds.yang, board: rb, combined, score: ksScore },
   };
 }
 
@@ -162,6 +179,9 @@ export function monthFortune(natal, ymd, opt) {
   const ms = monthStar(ys, ym.monthIdx);
   const rb = readBoard(ms, natal.kyusei.honmei, natal.kyusei.getsumei, ym.month.branch, '月破');
   const ksScore = kyuseiScore(rb, natal.kyusei.honmei);
+  // 方位は年盤と月盤を重ねて判定する
+  const yearBoard = readBoard(ys, natal.kyusei.honmei, natal.kyusei.getsumei, ym.year.branch, '歳破');
+  const combined = combineBoards([{ name: '年', rb: yearBoard }, { name: '月', rb }]);
 
   const scores = { bazi: bz.score, jyotish: jyScore, kyusei: ksScore };
   const total = totalScore(scores, opt.weights);
@@ -169,7 +189,7 @@ export function monthFortune(natal, ymd, opt) {
     startMs, endMs, scores, total, level: levelOf(total),
     bazi: { pillar: ym.month, name: pillarName(ym.month), ...bz },
     jyotish: { dasha, transits, score: jyScore },
-    kyusei: { star: ms, board: rb, score: ksScore },
+    kyusei: { star: ms, board: rb, combined, score: ksScore },
   };
 }
 

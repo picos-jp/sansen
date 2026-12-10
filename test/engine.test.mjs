@@ -9,7 +9,7 @@ import lunar from 'lunar-javascript';
 import { computeNatal, dayFortune, monthFortune, yearFortune } from '../src/engine/fortune.js';
 import { computeBazi, pillarName, yearMonthPillars, dayPillar, hourPillar } from '../src/engine/bazi.js';
 import { computeJyotish, taraBala, DASHA_ORDER } from '../src/engine/jyotish.js';
-import { yearStar, monthStar, dayStar, readBoard, board, keisha, luckyStars } from '../src/engine/kyusei.js';
+import { yearStar, monthStar, dayStar, readBoard, board, keisha, luckyStars, combineBoards, DIRS } from '../src/engine/kyusei.js';
 import { solarTerms, siderealLon, ascendantSidereal } from '../src/engine/astro.js';
 import { localToUtc, tzOffsetMin } from '../src/engine/time.js';
 
@@ -183,6 +183,37 @@ test('九星：盤・吉方・傾斜・日盤', () => {
   assert.deepEqual(rb.marks.S, ['五黄殺', '本命的殺']);
   assert.deepEqual(rb.marks.N, ['暗剣殺', '歳破', '本命殺']);
   assert.ok(rb.honmeiAnken);
+});
+
+test('九星：年盤・月盤・日盤を重ねた方位判定', () => {
+  // 本命星 六白・月命星 九紫。2026年（一白中宮・午年）× 月盤（七赤中宮・子月）
+  const year = readBoard(1, 6, 9, 6, '歳破');
+  const month = readBoard(7, 6, 9, 0, '月破');
+  const c = combineBoards([{ name: '年', rb: year }, { name: '月', rb: month }]);
+  for (const d of DIRS) {
+    const marks = [...year.marks[d].map((m) => `年${m}`), ...month.marks[d].map((m) => `月${m}`)];
+    assert.deepEqual(c.dirs[d].marks.map((m) => m.layer + m.mark), marks, d);
+    // どちらかの盤に凶殺があれば、月盤で吉でも吉方位にしない
+    if (marks.length) assert.equal(c.dirs[d].tier, 0, d);
+    const gm = month.good.some((g) => g.dir === d);
+    const gy = year.good.some((g) => g.dir === d);
+    if (!marks.length && gm) {
+      assert.equal(c.dirs[d].tier, gy ? 2 : 1, d);
+      assert.equal(c.dirs[d].label, gy ? '年月とも吉' : '月のみ吉', d);
+    }
+    if (!gm) assert.equal(c.dirs[d].tier, 0, d);
+  }
+  // 年盤の五黄殺（南）は、月盤で凶殺がなくても凶方位に入る
+  assert.ok(c.bad.some((b) => b.dir === 'S' && b.marks.some((m) => m.layer === '年' && m.mark === '五黄殺')));
+  assert.equal(c.good.length + c.bad.length <= 8, true);
+  // 日運（詳細）では3つの盤を重ねる
+  const n = computeNatal({ ...CASES[0].p, trueSolar: false });
+  const f = dayFortune(n, { y: 2026, m: 12, d: 10 }, { tz: 'Asia/Tokyo', detail: true });
+  assert.deepEqual(f.kyusei.combined.layers, ['年', '月', '日']);
+  for (const g of f.kyusei.combined.good) assert.equal(f.kyusei.combined.dirs[g.dir].marks.length, 0);
+  const m = monthFortune(n, { y: 2026, m: 12, d: 10 }, { tz: 'Asia/Tokyo' });
+  assert.deepEqual(m.kyusei.combined.layers, ['年', '月']);
+  assert.ok(m.kyusei.combined.bad.some((b) => b.dir === 'S'));
 });
 
 test('ターラ・バラ', () => {
