@@ -298,3 +298,4 @@ input[type=range] { width: 100%; accent-color: var(--gold); min-height: 32px; }
 @media (prefers-reduced-motion: no-preference) {
   .gauge circle:nth-child(2) { transition: stroke-dasharray .25s ease-out; }
 }
+.yomi { text-align: center; color: var(--muted); letter-spacing: .4em; margin: -6px 0 10px; font-size: 14px; }

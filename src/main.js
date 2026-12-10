@@ -1,4 +1,4 @@
-// 占いマシーン：画面の組み立てと状態管理。保存は localStorage のみ。通信は一切しない。
+// 三占：画面の組み立てと状態管理。保存は localStorage のみ。通信は一切しない。
 import { computeNatal } from './engine/fortune.js';
 import { addDays, parseYmd, ymdKey, weekday } from './engine/time.js';
 import { CITIES, cityByName } from './data/cities.js';
@@ -128,7 +128,7 @@ function settingsView() {
   const sum = w.bazi + w.jyotish + w.kyusei || 1;
   const pct = (v) => Math.round(v / sum * 100);
   const manual = p.placeMode === 'manual';
-  return `${first ? `<section class="card welcome"><h1>占いマシーン</h1><p>四柱推命・ジョーティシュ・九星気学の3つで、日・週・月・年の運勢を出します。</p>
+  return `${first ? `<section class="card welcome"><h1>三占</h1><p class="yomi">さんせん</p><p>四柱推命・ジョーティシュ・九星気学の3つで、日・週・月・年の運勢を出します。</p>
       <p>はじめに出生データを入れてください。データはこの端末のブラウザにだけ保存され、どこにも送信されません。</p></section>` : ''}
     ${state.message ? `<p class="msg" role="status">${state.message}</p>` : ''}
     <form id="profile" class="card" novalidate>
@@ -162,7 +162,7 @@ function settingsView() {
     <section class="card"><h2>データ</h2>
       <p>保存しているのは出生データと設定だけです。保存先はこのブラウザの localStorage で、外部には一切送信しません。</p>
       <button type="button" class="danger" data-erase>データをすべて消去</button></section>
-    <p class="about">占いマシーン v1.0 ／ 天文計算：astronomy-engine（MIT）／ 完全オフライン動作</p>`;
+    <p class="about">三占 v1.0 ／ 天文計算：astronomy-engine（MIT）／ 完全オフライン動作</p>`;
 }
 
 function render() {
