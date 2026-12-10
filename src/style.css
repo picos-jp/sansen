@@ -255,6 +255,7 @@ details.dasha > p, details.dasha > .tbl-wrap { margin: 0 12px 10px; }
 .radio input, .switch input { width: 20px; height: 20px; accent-color: var(--gold); flex: none; }
 .switch { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; font-size: 14.5px; }
 .switch input { margin-top: 3px; }
+.blk { display: block; margin-top: 2px; line-height: 1.55; }
 .range-f span { display: flex; justify-content: space-between; }
 .range-f b { color: var(--gold2); }
 input[type=range] { width: 100%; accent-color: var(--gold); min-height: 32px; }

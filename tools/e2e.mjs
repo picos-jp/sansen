@@ -55,6 +55,7 @@ try {
   await sleep(800);
 
   check('file:// で開ける（初回は設定画面）', await evalJs(`location.protocol === 'file:' && !!document.getElementById('profile')`));
+  check('真太陽時補正の初期値は OFF', await evalJs(`document.getElementById('profile').trueSolar.checked === false`));
   check('未設定のうちは他のタブに入れない', await evalJs(`document.querySelector('[data-tab="today"]').disabled`));
 
   // テスト用の出生データを入れる（個人情報ではない任意の値）
@@ -98,6 +99,16 @@ try {
   await sleep(800);
   const text2 = await evalJs(`document.querySelector('main').textContent`);
   check('再読み込み後も保存データで同じ結果', text1 === text2 && text1.length > 200);
+
+  // v1.0 で保存したデータ（初期値 ON のまま）は、一度だけ OFF に直る。自分で ON にした値は残る
+  await evalJs(`localStorage.setItem('uranai.profile.v1', JSON.stringify({ date: '1985-07-15', time: '12:30', gender: 'm', placeMode: 'city', city: '東京', trueSolar: true }))`);
+  await send('Page.reload');
+  await sleep(800);
+  check('v1.0 の保存データは補正 OFF に移行', await evalJs(`(() => { const p = JSON.parse(localStorage.getItem('uranai.profile.v1')); return p.trueSolar === false && p.v === 2; })()`));
+  await evalJs(`(() => { document.querySelector('[data-tab="settings"]').click(); const f = document.getElementById('profile'); f.trueSolar.checked = true; f.requestSubmit(); })()`);
+  await send('Page.reload');
+  await sleep(800);
+  check('自分で ON にした補正は再読み込み後も ON', await evalJs(`(() => { document.querySelector('[data-tab="natal"]').click(); return JSON.parse(localStorage.getItem('uranai.profile.v1')).trueSolar === true && document.querySelector('main').textContent.includes('補正：ON'); })()`));
 
   // 消去
   await evalJs(`(() => { window.confirm = () => true; document.querySelector('[data-tab="settings"]').click(); document.querySelector('[data-erase]').click(); })()`);

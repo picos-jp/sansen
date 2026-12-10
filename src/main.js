@@ -18,13 +18,27 @@ function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
 
+/**
+ * 保存済みの出生データを読む。v1.0 は真太陽時補正の初期値が ON だったので、
+ * そのとき保存したデータ（v がない）は一度だけ OFF に直す。以後は本人が選んだ値をそのまま使う。
+ */
+function loadProfile() {
+  const p = load(KEY_PROFILE);
+  if (p && p.v !== 2) {
+    p.trueSolar = false;
+    p.v = 2;
+    save(KEY_PROFILE, p);
+  }
+  return p;
+}
+
 function today() {
   const n = new Date();
   return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() };
 }
 
 const state = {
-  profile: load(KEY_PROFILE),
+  profile: loadProfile(),
   settings: { ...DEFAULT_SETTINGS, ...(load(KEY_SETTINGS) || {}) },
   tab: 'today',
   seg: 'day',
@@ -109,7 +123,7 @@ function citySelect(id, value, withSame) {
 
 function settingsView() {
   const first = !state.profile;
-  const p = state.profile || { date: '', time: '', gender: '', placeMode: 'city', city: '東京', lat: '', lon: '', tzHours: 9, trueSolar: true };
+  const p = state.profile || { date: '', time: '', gender: '', placeMode: 'city', city: '東京', lat: '', lon: '', tzHours: 9, trueSolar: false };
   const w = state.settings.weights;
   const sum = w.bazi + w.jyotish + w.kyusei || 1;
   const pct = (v) => Math.round(v / sum * 100);
@@ -134,7 +148,7 @@ function settingsView() {
         <label class="fld"><span>タイムゾーン（UTC からの時間。日本は 9）</span><input type="number" name="tzHours" step="0.25" min="-12" max="14" value="${esc(p.tzHours)}" inputmode="decimal"></label>
         <p class="cap">手入力の場合、夏時間は自動で判定しません。夏時間中の出生なら、その分を足した値を入れてください。</p>
       </div>
-      <label class="switch"><input type="checkbox" name="trueSolar" ${p.trueSolar ? 'checked' : ''}><span>四柱推命の真太陽時補正（出生地の経度と均時差で時刻を補正）</span></label>
+      <label class="switch"><input type="checkbox" name="trueSolar" ${p.trueSolar ? 'checked' : ''}><span>四柱推命の真太陽時補正（出生地の経度と均時差で時刻を補正）<small class="blk">既定は OFF。一般的な占いサイトと同じく標準時のまま時柱を出します。ON にすると時柱（まれに日柱）が変わることがあります。</small></span></label>
       <button type="submit" class="primary">${first ? '保存して占う' : '出生データを保存'}</button>
     </form>
     <form id="prefs" class="card">
@@ -281,7 +295,7 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target;
   const p = {
-    date: f.date.value, time: f.time.value, gender: f.gender.value, placeMode: f.placeMode.value,
+    v: 2, date: f.date.value, time: f.time.value, gender: f.gender.value, placeMode: f.placeMode.value,
     city: f.city.value, lat: f.lat.value, lon: f.lon.value, tzHours: f.tzHours.value, trueSolar: f.trueSolar.checked,
   };
   const errors = [];
